@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## 0.3.0 — 2026-12-15
+
+- Buscar y reemplazar texto (43) con Aspose.PDF FOSS (MIT). Probado sobre un PDF real: el texto cambia, pero el espaciado alrededor del texto nuevo puede variar.
+- Edición por clic en la vista previa de «Buscar y reemplazar texto»: se hace clic sobre una palabra, se escribe el texto nuevo y se guarda una copia en la carpeta de salida. El original no se modifica.
+- Botones «PDF a TXT» y «PDF a Word» para el PDF seleccionado. El Word conserva párrafos, tamaños, negritas, cursivas e imágenes de forma aproximada, sin dependencias externas. No se ha abierto en Microsoft Word ni probado con PDF reales de diseño complejo.
+- Exportar a Word detecta tablas con líneas visibles (librería Tabula, MIT) y las escribe como tablas de Word. Las tablas sin líneas también se detectan, con filtros conservadores (mínimo 3 filas, celdas cortas, filas alineadas).
+- Las conversiones aparecen ahora como herramientas en Convertir desde PDF: «PDF a Word» (04), «PDF a PowerPoint» (05) y «PDF a Excel» (06).
+- Botones «PDF a Excel» (una hoja por página, párrafos en la columna A y tablas en sus celdas) y «PDF a PowerPoint» (una diapositiva por página con el texto y las imágenes). Ambos se generan sin dependencias nuevas y no se han abierto en Excel ni en PowerPoint.
+- Vista previa más ancha (360 px) para facilitar el clic sobre las palabras.
+- Sección del menú renombrada de «Editor PDF» a «Sellos y ajustes», porque no edita el texto existente.
+
 ## 0.2.0 — 2026-12-15
 
 - Hipervínculo web (48) en la parte inferior de cada página, con PdfPage.AddWebLink (solo http/https).

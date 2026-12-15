@@ -45,7 +45,7 @@
                         <Grid Grid.Row="1" Margin="0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="240"/>
+                                <ColumnDefinition Width="360"/>
                             </Grid.ColumnDefinitions>
                             <ListBox x:Name="InputsList" ItemsSource="{Binding Inputs}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -67,12 +67,26 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"/>
+                                    <Image x:Name="PreviewImageCtl" Source="{Binding PreviewImage}" Stretch="Uniform"
+                                           Cursor="Hand" MouseLeftButtonDown="PreviewImage_Click"
+                                           ToolTip="En «Buscar y reemplazar texto»: haga clic sobre una palabra para editarla"/>
                                     <TextBlock Grid.Row="1" Text="{Binding PreviewText}" Style="{StaticResource SecondaryText}"
                                                FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,4"/>
-                                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Content="‹ Anterior" Command="{Binding PrevPageCommand}" Padding="8,2" Margin="0,0,6,0"/>
-                                        <Button Content="Siguiente ›" Command="{Binding NextPageCommand}" Padding="8,2"/>
+                                    <StackPanel Grid.Row="2">
+                                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding EditOriginal, StringFormat='Editar «{0}»'}" FontWeight="SemiBold" FontSize="11"/>
+                                            <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,4"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="Aplicar cambio" Command="{Binding ApplyEditCommand}" Padding="8,2" Margin="0,0,6,0"/>
+                                                <Button Content="Cancelar" Command="{Binding CancelEditCommand}" Padding="8,2"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding EditStatus}" Style="{StaticResource SecondaryText}" FontSize="11"
+                                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,6"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="‹ Anterior" Command="{Binding PrevPageCommand}" Padding="8,2" Margin="0,0,6,0"/>
+                                            <Button Content="Siguiente ›" Command="{Binding NextPageCommand}" Padding="8,2"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -135,6 +149,10 @@
                     <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowText, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{Binding TextLabel}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBox Text="{Binding ToolText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
+                        <StackPanel Visibility="{Binding ShowReplace, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Reemplazar por" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                            <TextBox Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
+                        </StackPanel>
                         <StackPanel Visibility="{Binding ShowWatermarkImage, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="O imagen de marca (opcional)" FontWeight="SemiBold" Margin="0,8,0,0"/>
                         <Grid Margin="0,4,0,0">

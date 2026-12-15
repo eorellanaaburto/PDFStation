@@ -15,9 +15,12 @@ public partial class WorkspaceViewModel : ObservableObject
 {
     private CancellationTokenSource? _cts;
 
+    private readonly string _outputFolder;
+
     public WorkspaceViewModel(ToolDefinition tool, string outputFolder)
     {
         Tool = tool;
+        _outputFolder = outputFolder;
         _output = DefaultOutput(tool, outputFolder);
         _extraText = tool.Id switch
         {
@@ -68,12 +71,17 @@ public partial class WorkspaceViewModel : ObservableObject
         "46" => "Texto del timbre (use {fecha}, {n})",
         "47" => "Formato Bates (use {n} = número de página)",
         "48" => "Dirección del enlace (http:// o https://)",
+        "43" => "Texto a buscar (en todas las páginas)",
         "51" => "Contenido del código QR (texto o enlace)",
         "52" => "Color de fondo (#RRGGBB)",
         _ => "Texto"
     };
 
     [ObservableProperty] private string _extraText = "";
+
+    public bool ShowReplace => Tool.NeedsReplace;
+
+    [ObservableProperty] private string _replaceWith = "";
 
     /// <summary>Texto de la herramienta actual: para la marca de agua es el mismo campo que WatermarkText.</summary>
     public string ToolText
@@ -246,7 +254,7 @@ public partial class WorkspaceViewModel : ObservableObject
         var metadata = Tool.NeedsMetadata
             ? new DocumentMetadata(MetaTitle.Trim(), MetaAuthor.Trim(), MetaSubject.Trim(), MetaKeywords.Trim())
             : null;
-        var request = new ToolRequest(Inputs.ToList(), Output, Ranges, Rotation, Dpi, ImageFormat, ImageMode, ToolText.Trim(), metadata, WatermarkImagePath.Trim(), PageSizeName, NumberFormat.Trim(), CropMarginMm);
+        var request = new ToolRequest(Inputs.ToList(), Output, Ranges, Rotation, Dpi, ImageFormat, ImageMode, ToolText.Trim(), metadata, WatermarkImagePath.Trim(), PageSizeName, NumberFormat.Trim(), CropMarginMm, ReplaceWith ?? "");
         var progress = new Progress<int>(n => ResultMessage = $"Procesando… {n} página(s) completada(s)");
         WriteLog($"Inicio: {Tool.Name}");
         try
@@ -279,6 +287,92 @@ public partial class WorkspaceViewModel : ObservableObject
     }
 
     private bool CanRun() => !IsRunning && Inputs.Count > 0;
+
+    // ----- Edición de texto por clic (vista previa) -----
+
+    private WordHit? _editHit;
+
+    [ObservableProperty] private bool _isEditing;
+    [ObservableProperty] private string _editOriginal = "";
+    [ObservableProperty] private string _editText = "";
+    [ObservableProperty] private string _editStatus = "";
+
+    /// <summary>Clic sobre la vista previa: fx y fy son fracciones (0-1) de la página, origen arriba a la izquierda.</summary>
+    public void StartEditAt(double fx, double fy)
+    {
+        if (Tool.Id != "43") return; // la edición por clic es parte de «Buscar y reemplazar texto»
+        var path = SelectedInput;
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+        if (Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase) is false)
+        {
+            EditStatus = "La edición por clic solo funciona con PDF.";
+            return;
+        }
+        try
+        {
+            int page = PreviewPage + 1;
+            var (w, h) = PdfExtendedOperations.PageSizePt(path, page);
+            var hit = PdfExtendedOperations.WordAt(path, page, fx * w, (1 - fy) * h);
+            if (hit is null)
+            {
+                IsEditing = false;
+                EditStatus = "No hay texto en ese punto. Haga clic sobre una palabra.";
+                return;
+            }
+            _editHit = hit;
+            EditOriginal = hit.Text;
+            EditText = hit.Text;
+            IsEditing = true;
+            EditStatus = $"Palabra seleccionada: «{hit.Text}». Escriba el nuevo texto y aplique el cambio.";
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "No se pudo localizar el texto en la vista previa");
+            EditStatus = $"No se pudo leer el texto de la página: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ApplyEditAsync()
+    {
+        var path = SelectedInput;
+        var hit = _editHit;
+        if (path is null || hit is null) return;
+        if (string.IsNullOrEmpty(EditText)) { EditStatus = "Escriba el texto nuevo."; return; }
+        var page = PreviewPage + 1;
+        var output = Path.Combine(_outputFolder, $"{Path.GetFileNameWithoutExtension(path)}_editado_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+        var replacement = EditText;
+        try
+        {
+            var replaced = await Task.Run(() => PdfExtendedOperations.ReplaceWordAt(path, page, hit, replacement, output).Replaced);
+            if (replaced == 0)
+            {
+                EditStatus = "No se pudo ubicar la palabra para cambiarla. No se creó ningún archivo.";
+                return;
+            }
+            // La lista pasa a usar la copia editada; el original no se modifica.
+            var index = Inputs.IndexOf(path);
+            if (index >= 0) Inputs[index] = output;
+            IsEditing = false;
+            _editHit = null;
+            SelectedInput = output;
+            EditStatus = $"Cambio aplicado en una copia nueva: {Path.GetFileName(output)}. El original no se modificó.";
+            Log.Information("Edición por clic aplicada en página {Page}: «{Old}» → «{New}»", page, hit.Text, replacement);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Falló la edición por clic");
+            EditStatus = $"No se pudo aplicar el cambio: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void CancelEdit()
+    {
+        IsEditing = false;
+        _editHit = null;
+        EditStatus = "";
+    }
 
     // ----- Vista previa del archivo seleccionado -----
 

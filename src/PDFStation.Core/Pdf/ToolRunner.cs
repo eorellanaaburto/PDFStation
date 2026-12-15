@@ -16,7 +16,8 @@ public sealed record ToolRequest(
     string ImagePath = "",
     string PageSize = "A4",
     string NumberFormat = "Página {n} de {total}",
-    double CropMarginMm = 10);
+    double CropMarginMm = 10,
+    string ReplaceWith = "");
 
 public sealed record OperationResult(bool Success, string Message, IReadOnlyList<string> Outputs, int Pages);
 
@@ -250,6 +251,13 @@ public static class ToolRunner
                 var pages = PdfExtendedOperations.SetBackground(req.Inputs[0], req.Text, req.Output);
                 return Done($"Fondo {req.Text.Trim()} aplicado a {pages} páginas (visible donde el contenido es transparente).", req.Output, pages);
             }
+            case "43":
+            {
+                var (pages, replaced) = PdfExtendedOperations.ReplaceText(req.Inputs[0], req.Text, req.ReplaceWith, req.Output);
+                if (replaced == 0)
+                    return new OperationResult(false, $"No se encontró «{req.Text}» en el documento. No se creó ningún archivo.", Array.Empty<string>(), pages);
+                return Done($"Reemplazadas {replaced} apariciones de «{req.Text}». Revise el resultado: el espaciado del texto nuevo puede variar.", req.Output, pages);
+            }
             case "48":
             {
                 var pages = PdfExtendedOperations.AddWebLinks(req.Inputs[0], req.Text, req.Output);
@@ -269,6 +277,21 @@ public static class ToolRunner
                 var position = tool.Id switch { "45" => "footer", "46" => "stamp", _ => "bates" };
                 var pages = PdfExtendedOperations.StampText(req.Inputs[0], req.Text, position, req.Output);
                 return Done($"Texto colocado en {pages} páginas.", req.Output, pages);
+            }
+            case "04":
+            {
+                var pages = PdfExtendedOperations.ExportWord(req.Inputs[0], req.Output);
+                return Done($"Word creado: {pages} páginas. El diseño es aproximado.", req.Output, pages);
+            }
+            case "05":
+            {
+                var pages = PdfExtendedOperations.ExportPowerPoint(req.Inputs[0], req.Output);
+                return Done($"PowerPoint creado: {pages} diapositivas.", req.Output, pages);
+            }
+            case "06":
+            {
+                var pages = PdfExtendedOperations.ExportExcel(req.Inputs[0], req.Output);
+                return Done($"Excel creado: {pages} hojas.", req.Output, pages);
             }
             case "55":
             case "31":

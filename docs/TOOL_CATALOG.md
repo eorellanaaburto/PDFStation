@@ -7,9 +7,9 @@ Generada a partir del registro antes de retirar las herramientas no implementada
 | 01 | Unir PDF | Organizar | PDF | PDF | Implementada y probada |  |
 | 02 | Dividir PDF | Organizar | PDF | Carpeta con PDF | Implementada y probada |  |
 | 03 | Comprimir PDF | Optimizar | PDF | PDF | Implementada y probada |  |
-| 04 | PDF a Word | Convertir | PDF | DOCX | Bloqueada por dependencia | Requiere Microsoft Office o LibreOffice; motor aún no implementado. |
-| 05 | PDF a PowerPoint | Convertir | PDF | PPTX | Bloqueada por dependencia | Requiere Microsoft Office o LibreOffice; motor aún no implementado. |
-| 06 | PDF a Excel | Convertir | PDF | XLSX | Bloqueada por dependencia | Requiere Microsoft Office o LibreOffice; motor aún no implementado. |
+| 04 | PDF a Word | Convertir | PDF | DOCX | Implementada y probada | Aproximada: conserva párrafos, tamaños, negritas, imágenes y tablas con líneas. No es idéntica al diseño original. |
+| 05 | PDF a PowerPoint | Convertir | PDF | PPTX | Implementada y probada | Una diapositiva por página. Texto y tablas como texto; imágenes en su posición. |
+| 06 | PDF a Excel | Convertir | PDF | XLSX | Implementada y probada | Una hoja por página: párrafos en la columna A y tablas en sus celdas. Sin imágenes. |
 | 07 | Word a PDF | Crear | DOC, DOCX | PDF | Bloqueada por dependencia | Requiere Microsoft Office o LibreOffice; motor aún no implementado. |
 | 08 | PowerPoint a PDF | Crear | PPT, PPTX | PDF | Bloqueada por dependencia | Requiere Microsoft Office o LibreOffice; motor aún no implementado. |
 | 09 | Excel a PDF | Crear | XLS, XLSX | PDF | Bloqueada por dependencia | Requiere Microsoft Office o LibreOffice; motor aún no implementado. |
@@ -46,7 +46,7 @@ Generada a partir del registro antes de retirar las herramientas no implementada
 | 40 | Intercalar documentos PDF | Organizar | PDF | PDF | Implementada y probada |  |
 | 41 | Detectar páginas duplicadas | Organizar | PDF | Informe TXT | Implementada y probada |  |
 | 42 | Cambiar tamaño de páginas | Editar | PDF | PDF | Implementada y probada |  |
-| 43 | Buscar y reemplazar texto | Editar | PDF | PDF | Pendiente |  |
+| 43 | Buscar y reemplazar texto | Editar | PDF | PDF | Implementada y probada | Usa Aspose.PDF FOSS (MIT). Incluye clic sobre la vista previa para editar una palabra. El espaciado del texto nuevo puede variar. |
 | 44 | Editor de imágenes PDF | Editar | PDF | PDF | Pendiente |  |
 | 45 | Encabezados y pies de página | Editar | PDF | PDF | Implementada y probada |  |
 | 46 | Timbres personalizados | Editar | PDF | PDF | Implementada y probada |  |

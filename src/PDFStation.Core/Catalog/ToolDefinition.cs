@@ -40,7 +40,10 @@ public sealed record ToolDefinition(
 
     public bool NeedsRanges => Id is "02" or "19" or "33" or "34" or "35" or "36" or "37";
 
-    public bool NeedsText => Id is "14" or "18" or "45" or "46" or "47" or "48" or "51" or "52";
+    public bool NeedsText => Id is "14" or "18" or "43" or "45" or "46" or "47" or "48" or "51" or "52";
+
+    /// <summary>Segundo campo de texto (texto de reemplazo).</summary>
+    public bool NeedsReplace => Id == "43";
 
     public bool NeedsMetadata => Id == "50";
 
@@ -65,6 +68,9 @@ public sealed record ToolDefinition(
         "41" or "25" or "55" or "68" or "71" => "txt",
         "31" => "md",
         "56" => "html",
+        "04" => "docx",
+        "05" => "pptx",
+        "06" => "xlsx",
         _ => "pdf"
     };
 

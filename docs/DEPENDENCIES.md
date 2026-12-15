@@ -6,6 +6,8 @@ Todas las dependencias fueron revisadas antes de incorporarse. Las versiones est
 |---|---|---|---|---|
 | PDFsharp | 1.50.5147 | Crear, unir, dividir, rotar y guardar PDF | MIT (`http://www.pdfsharp.net/PDFsharp_License.ashx`) | Paquete .NET Framework (NU1701). Versión antigua; sustituir si aparecen problemas. |
 | PdfPig | 0.1.16 | Leer texto, imágenes y estructura de PDF; extracción a TXT, Markdown y HTML; análisis e informes | Apache-2.0 (licenses.nuget.org/Apache-2.0) | Solo lectura. Escritura y edición se hacen con PDFsharp. |
+| Aspose.PDF.FOSS | 26.12.0 | Buscar y reemplazar texto existente (herramienta 43) | MIT (`licenses.nuget.org/MIT`) | Edición FOSS de Aspose.PDF. Requiere .NET 8 o superior; sin dependencias nativas. Cualquier función fuera de su alcance debe comprobarse antes de usarla. |
+| Tabula | 1.0.1 | Detectar tablas con líneas visibles al exportar a Word | MIT | Port de tabula-java sobre PdfPig (https://github.com/BobLd/tabula-sharp). Se usan el modo con líneas (lattice) y el modo sin líneas (stream), este último con filtros para no convertir párrafos en tablas. |
 | QRCoder | 1.9.0 | Generar códigos QR (herramienta 51) | MIT (licenses.nuget.org/MIT) | Sin dependencias nativas. |
 | Serilog | 4.4.2 | Registro de eventos | Apache-2.0 | |
 | Serilog.Sinks.File | 8.0.0 | Registro en archivo diario | Apache-2.0 | |

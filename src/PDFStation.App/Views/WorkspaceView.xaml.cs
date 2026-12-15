@@ -94,6 +94,22 @@ public partial class WorkspaceView : UserControl
         e.Handled = true;
     }
 
+    /// <summary>Convierte el clic sobre la imagen de la página en coordenadas relativas a la página y pide la palabra.</summary>
+    private void PreviewImage_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (Vm is not { } vm || PreviewImageCtl.Source is not System.Windows.Media.Imaging.BitmapSource bmp) return;
+        var pos = e.GetPosition(PreviewImageCtl);
+        double cw = PreviewImageCtl.ActualWidth, ch = PreviewImageCtl.ActualHeight;
+        if (cw <= 0 || ch <= 0 || bmp.PixelWidth <= 0 || bmp.PixelHeight <= 0) return;
+        // Stretch=Uniform centra la imagen: calcular el área real que ocupa.
+        double scale = Math.Min(cw / bmp.PixelWidth, ch / bmp.PixelHeight);
+        double w = bmp.PixelWidth * scale, h = bmp.PixelHeight * scale;
+        double fx = (pos.X - (cw - w) / 2) / w;
+        double fy = (pos.Y - (ch - h) / 2) / h;
+        if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+        vm.StartEditAt(fx, fy);
+    }
+
     private static string BuildFilter(ToolDefinition tool)
     {
         var patterns = string.Join(";", tool.AcceptedExtensions.Select(x => "*." + x));

@@ -5,7 +5,7 @@
 ;   dotnet publish src\PDFStation.App\PDFStation.App.csproj -c Release -r win-x64 --self-contained false -o publish\instalado
 
 #define MyAppName "PDFStation"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.3.0"
 #define MyAppExe "PDFStation.exe"
 
 [Setup]

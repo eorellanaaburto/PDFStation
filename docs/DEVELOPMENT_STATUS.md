@@ -1,6 +1,6 @@
 ﻿# Estado de desarrollo — PDFStation
 
-Última actualización: 2026-12-15. Versión: 0.2.0 (41 herramientas funcionales, vista previa, carpeta de salida e hipervínculos).
+Última actualización: 2026-12-15. Versión: 0.3.0 (45 herramientas funcionales, conversiones a Word, Excel y PowerPoint, edición de texto por clic).
 
 Este documento es el punto de partida para continuar el trabajo en sesiones futuras.
 
@@ -9,8 +9,8 @@ Este documento es el punto de partida para continuar el trabajo en sesiones futu
 PDFStation **no está terminado**. La especificación pide 72 herramientas, un editor completo, OCR, firmas, PDF/A y más. En esta entrega:
 
 - Existe una solución compilable (.NET 10, WPF) con arquitectura en capas.
-- Hay **41 herramientas con operaciones reales** (ver abajo). Las 31 herramientas de la especificación que no se pueden ejecutar aún fueron retiradas de la aplicación; su estado y motivo están en [TOOL_CATALOG.md](TOOL_CATALOG.md).
-- Hay **72 pruebas automatizadas que pasan**, con PDF e imágenes generados en tiempo de prueba.
+- Hay **45 herramientas con operaciones reales** (ver abajo). Las 31 herramientas de la especificación que no se pueden ejecutar aún fueron retiradas de la aplicación; su estado y motivo están en [TOOL_CATALOG.md](TOOL_CATALOG.md).
+- Hay **82 pruebas automatizadas que pasan**, con PDF e imágenes generados en tiempo de prueba.
 - La aplicación **arranca y permanece en ejecución** (prueba de humo de 10 s). La ventana principal se rediseñó según la imagen de referencia (ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#diseño-de-la-ventana-principal)). **No se ha verificado visualmente** con capturas, ni los errores de enlace de datos de la interfaz, que solo aparecen en la salida de depuración: esa verificación queda pendiente.
 - Pie de ventana: "Motor: PDFsharp 1.50 · Windows.Data.Pdf · Dev. Meinmundy".
 
@@ -24,10 +24,10 @@ PDFStation **no está terminado**. La especificación pide 72 herramientas, un e
 
 | Estado | Herramientas |
 |---|---|
-| Implementadas (41) | 01 Unir PDF, 02 Dividir PDF, 03 Comprimir PDF (sin pérdida), 11 PDF a JPG, 12 JPG a PDF, 14 Marca de agua (texto o imagen), 15 Rotar PDF, 33 Extraer páginas, 34 Eliminar páginas, 35 Duplicar páginas, 36 Insertar páginas, 37 Páginas en blanco, 38 Invertir orden, 19 Ordenar PDF, 27 Recortar PDF, 22 Números de página, 42 Cambiar tamaño de páginas, 39 Eliminar páginas vacías, 41 Informe de páginas duplicadas (TXT), 50 Metadatos, 54 PDF a imágenes, 64 Limpiar metadatos, 48 Hipervínculo web, 18 Proteger PDF (contraseña), 25 Comparar PDF (texto), 31 PDF a Markdown, 40 Intercalar, 45 Pie de página, 46 Timbre, 47 Numeración Bates, 49 Marcadores, 51 Código QR, 52 Cambiar fondo, 55 PDF a TXT, 56 PDF a HTML, 58 Extraer imágenes, 61 Escala de grises, 62 Blanco y negro, 67 Sanitizar, 68 Analizar estructura, 71 Detectar información sensible |
+| Implementadas (45) | 01 Unir PDF, 02 Dividir PDF, 03 Comprimir PDF (sin pérdida), 11 PDF a JPG, 12 JPG a PDF, 14 Marca de agua (texto o imagen), 15 Rotar PDF, 33 Extraer páginas, 34 Eliminar páginas, 35 Duplicar páginas, 36 Insertar páginas, 37 Páginas en blanco, 38 Invertir orden, 19 Ordenar PDF, 27 Recortar PDF, 22 Números de página, 42 Cambiar tamaño de páginas, 39 Eliminar páginas vacías, 41 Informe de páginas duplicadas (TXT), 50 Metadatos, 54 PDF a imágenes, 64 Limpiar metadatos, 48 Hipervínculo web, 43 Buscar y reemplazar texto, 18 Proteger PDF (contraseña), 25 Comparar PDF (texto), 31 PDF a Markdown, 40 Intercalar, 45 Pie de página, 46 Timbre, 47 Numeración Bates, 49 Marcadores, 51 Código QR, 52 Cambiar fondo, 55 PDF a TXT, 56 PDF a HTML, 58 Extraer imágenes, 61 Escala de grises, 62 Blanco y negro, 67 Sanitizar, 68 Analizar estructura, 71 Detectar información sensible |
 | Bloqueadas por dependencia (9) | 04–09 Office (requiere Office o LibreOffice), 24 y 70 OCR (requiere Tesseract), 66 Validar PDF/A (requiere veraPDF) |
 | Bloqueada por hardware (1) | 23 Escanear a PDF |
-| Retiradas de la aplicación (31) | Pendientes, bloqueadas por dependencia o hardware, y las que requieren autorización. Motivo y dependencia en [TOOL_CATALOG.md](TOOL_CATALOG.md) y [DEPENDENCIES.md](DEPENDENCIES.md). |
+| Retiradas de la aplicación (30) | Pendientes, bloqueadas por dependencia o hardware, y las que requieren autorización. Motivo y dependencia en [TOOL_CATALOG.md](TOOL_CATALOG.md) y [DEPENDENCIES.md](DEPENDENCIES.md). |
 
 Detalle completo: [TOOL_CATALOG.md](TOOL_CATALOG.md).
 

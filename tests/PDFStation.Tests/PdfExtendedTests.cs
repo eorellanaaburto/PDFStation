@@ -302,6 +302,251 @@ public class PdfExtendedTests : IDisposable
         Assert.Throws<ArgumentException>(() => PdfExtendedOperations.AddWebLinks(input, "javascript:alert(1)", Path.Combine(_dir, "x.pdf")));
     }
 
+    [Fact]
+    public void ReplaceTextChangesExistingWordInTheDocument()
+    {
+        var input = MakeTextPdf("reemplazo.pdf", "Hola mundo desde PDFStation");
+        var output = Path.Combine(_dir, "reemplazo-out.pdf");
+
+        var (pages, replaced) = PdfExtendedOperations.ReplaceText(input, "mundo", "planeta", output);
+
+        Assert.Equal(1, pages);
+        Assert.Equal(1, replaced);
+        var text = ExtractText(output);
+        Assert.Contains("planeta", text);
+        Assert.DoesNotContain("mundo", text);
+    }
+
+    [Fact]
+    public void ReplaceTextWithoutMatchWritesNothing()
+    {
+        var input = MakeTextPdf("sin-coincidencia.pdf", "Texto sin la palabra buscada");
+        var output = Path.Combine(_dir, "sin-coincidencia-out.pdf");
+
+        var (_, replaced) = PdfExtendedOperations.ReplaceText(input, "inexistente", "x", output);
+
+        Assert.Equal(0, replaced);
+        Assert.False(File.Exists(output));
+    }
+
+    [Fact]
+    public void WordAtFindsTheWordUnderThePointAndReplacesOnlyThatWord()
+    {
+        // "Hola mundo mundo": dos ocurrencias de la misma palabra; solo se cambia la indicada por posición.
+        var input = MakeTextPdf("clic.pdf", "Hola mundo mundo");
+        var output = Path.Combine(_dir, "clic-out.pdf");
+
+        // Línea base en y = 842 - 60 pt (A4). La primera "mundo" empieza hacia x = 67 pt.
+        var hit = PdfExtendedOperations.WordAt(input, 1, 72, 786);
+        Assert.NotNull(hit);
+        Assert.Equal("mundo", hit!.Text);
+
+        var (_, replaced) = PdfExtendedOperations.ReplaceWordAt(input, 1, hit, "planeta", output);
+
+        Assert.Equal(1, replaced);
+        var text = ExtractText(output);
+        Assert.Contains("planeta", text);
+        Assert.Contains("mundo", text); // la segunda ocurrencia se conserva
+    }
+
+    [Fact]
+    public void ExportWordCreatesDocxWithThePdfText()
+    {
+        var input = MakeTextPdf("a-word.pdf", "Texto para Word & prueba");
+        var output = Path.Combine(_dir, "salida.docx");
+
+        int pages = PdfExtendedOperations.ExportWord(input, output);
+
+        Assert.Equal(1, pages);
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        Assert.NotNull(zip.GetEntry("[Content_Types].xml"));
+        Assert.NotNull(zip.GetEntry("word/document.xml"));
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        var xml = reader.ReadToEnd();
+        Assert.Contains("Texto para Word &amp; prueba", xml); // escapado como XML
+        Assert.Contains("<w:document", xml);
+    }
+
+    [Fact]
+    public void ExportWordKeepsHeadingBoldAndEmbedsImages()
+    {
+        var imgPath = Path.Combine(_dir, "word-foto.png");
+        using (var bmp = new System.Drawing.Bitmap(64, 64, System.Drawing.Imaging.PixelFormat.Format24bppRgb))
+        {
+            using var g = System.Drawing.Graphics.FromImage(bmp);
+            g.Clear(System.Drawing.Color.SteelBlue);
+            bmp.Save(imgPath, System.Drawing.Imaging.ImageFormat.Png);
+        }
+        var input = Path.Combine(_dir, "word-formato.pdf");
+        using (var doc = new PdfDocument())
+        {
+            var page = doc.AddPage();
+            using var gfx = XGraphics.FromPdfPage(page);
+            gfx.DrawString("Titulo principal", new XFont("Arial", 24, XFontStyle.Bold), XBrushes.Black, 40, 80);
+            for (int i = 0; i < 4; i++)
+                gfx.DrawString("Texto normal del cuerpo del documento " + i, new XFont("Arial", 11), XBrushes.Black, 40, 120 + i * 16);
+            using var img = XImage.FromFile(imgPath);
+            gfx.DrawImage(img, 40, 220, 128, 128);
+            doc.Save(input);
+        }
+        var output = Path.Combine(_dir, "formato.docx");
+
+        PdfExtendedOperations.ExportWord(input, output);
+
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        var xml = reader.ReadToEnd();
+        Assert.Contains("<w:b/>", xml);                      // el título está en negrita
+        Assert.Contains("<w:sz w:val=\"48\"/>", xml);        // 24 pt
+        Assert.Contains("Texto normal del cuerpo", xml);
+        Assert.NotNull(zip.GetEntry("word/media/image1.png")); // la imagen se incrusta
+        Assert.Contains("<pic:pic", xml);
+    }
+
+    [Fact]
+    public void ExportWordConvertsRuledTableToWordTable()
+    {
+        var input = Path.Combine(_dir, "word-tabla.pdf");
+        string[][] cells = { new[] { "Nombre", "Valor" }, new[] { "Alfa", "10" }, new[] { "Beta", "20" } };
+        const double x0 = 60, y0 = 100, cw = 150, rh = 24;
+        using (var doc = new PdfDocument())
+        {
+            var page = doc.AddPage();
+            using var gfx = XGraphics.FromPdfPage(page);
+            var pen = new XPen(XColors.Black, 1);
+            var font = new XFont("Arial", 11);
+            for (int r = 0; r <= cells.Length; r++)
+                gfx.DrawLine(pen, x0, y0 + r * rh, x0 + 2 * cw, y0 + r * rh);
+            for (int c = 0; c <= 2; c++)
+                gfx.DrawLine(pen, x0 + c * cw, y0, x0 + c * cw, y0 + cells.Length * rh);
+            for (int r = 0; r < cells.Length; r++)
+                for (int c = 0; c < 2; c++)
+                    gfx.DrawString(cells[r][c], font, XBrushes.Black, new XRect(x0 + c * cw + 4, y0 + r * rh + 4, cw - 8, rh - 8), XStringFormats.TopLeft);
+            doc.Save(input);
+        }
+        var output = Path.Combine(_dir, "tabla.docx");
+
+        PdfExtendedOperations.ExportWord(input, output);
+
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        var xml = reader.ReadToEnd();
+        Assert.Contains("<w:tbl>", xml);
+        Assert.Contains("Alfa", xml);
+        Assert.Contains("Beta", xml);
+        Assert.True(System.Text.RegularExpressions.Regex.Matches(xml, "<w:tr>").Count >= 3);
+    }
+
+    [Fact]
+    public void ExportWordDetectsStreamTableWithoutRules()
+    {
+        var input = Path.Combine(_dir, "word-stream.pdf");
+        string[][] rows = { new[] { "Producto", "Cantidad", "Precio" }, new[] { "Pan", "10", "500" },
+                            new[] { "Leche", "4", "900" }, new[] { "Queso", "2", "3000" } };
+        using (var doc = new PdfDocument())
+        {
+            var page = doc.AddPage();
+            using var gfx = XGraphics.FromPdfPage(page);
+            var font = new XFont("Arial", 11);
+            double[] colX = { 60, 260, 380 };
+            for (int r = 0; r < rows.Length; r++)
+                for (int c = 0; c < 3; c++)
+                    gfx.DrawString(rows[r][c], font, XBrushes.Black, colX[c], 100 + r * 22);
+            doc.Save(input);
+        }
+        var output = Path.Combine(_dir, "stream.docx");
+
+        PdfExtendedOperations.ExportWord(input, output);
+
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        var xml = reader.ReadToEnd();
+        Assert.Contains("<w:tbl>", xml);
+        Assert.Contains("Leche", xml);
+    }
+
+    [Fact]
+    public void ExportWordDoesNotTurnParagraphIntoTable()
+    {
+        var input = Path.Combine(_dir, "word-prosa.pdf");
+        using (var doc = new PdfDocument())
+        {
+            var page = doc.AddPage();
+            using var gfx = XGraphics.FromPdfPage(page);
+            var font = new XFont("Arial", 11);
+            string[] lines =
+            {
+                "Este es un párrafo normal de texto corrido, con frases largas que no forman una tabla.",
+                "La segunda línea continúa la misma idea y no debe convertirse en celdas de una tabla.",
+                "La tercera línea cierra el párrafo con más texto corrido para simular un documento real.",
+                "Y una cuarta línea completa el bloque de prosa sin separación en columnas."
+            };
+            for (int i = 0; i < lines.Length; i++)
+                gfx.DrawString(lines[i], font, XBrushes.Black, 60, 100 + i * 16);
+            doc.Save(input);
+        }
+        var output = Path.Combine(_dir, "prosa.docx");
+
+        PdfExtendedOperations.ExportWord(input, output);
+
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+        var xml = reader.ReadToEnd();
+        Assert.DoesNotContain("<w:tbl>", xml);
+        Assert.Contains("texto corrido", xml);
+    }
+
+    [Fact]
+    public void ExportExcelWritesTextAndTableCells()
+    {
+        var input = Path.Combine(_dir, "excel-tabla.pdf");
+        string[][] rows = { new[] { "Producto", "Cantidad" }, new[] { "Pan", "10" }, new[] { "Leche", "4" } };
+        using (var doc = new PdfDocument())
+        {
+            var page = doc.AddPage();
+            using var gfx = XGraphics.FromPdfPage(page);
+            var font = new XFont("Arial", 11);
+            double[] colX = { 60, 260 };
+            for (int r = 0; r < rows.Length; r++)
+                for (int c = 0; c < 2; c++)
+                    gfx.DrawString(rows[r][c], font, XBrushes.Black, colX[c], 100 + r * 22);
+            gfx.DrawString("Nota final del documento", font, XBrushes.Black, 60, 220);
+            doc.Save(input);
+        }
+        var output = Path.Combine(_dir, "salida.xlsx");
+
+        int pages = PdfExtendedOperations.ExportExcel(input, output);
+
+        Assert.Equal(1, pages);
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        Assert.NotNull(zip.GetEntry("xl/workbook.xml"));
+        using var wb = new StreamReader(zip.GetEntry("xl/workbook.xml")!.Open());
+        Assert.Contains("Pagina 1", wb.ReadToEnd());
+        using var sheet = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        var xml = sheet.ReadToEnd();
+        Assert.Contains("Leche", xml);
+        Assert.Contains("Nota final del documento", xml);
+    }
+
+    [Fact]
+    public void ExportPowerPointCreatesSlidePerPageWithText()
+    {
+        var input = MakeTextPdf("slides.pdf", "Diapositiva de prueba & datos");
+        var output = Path.Combine(_dir, "salida.pptx");
+
+        int pages = PdfExtendedOperations.ExportPowerPoint(input, output);
+
+        Assert.Equal(1, pages);
+        using var zip = System.IO.Compression.ZipFile.OpenRead(output);
+        Assert.NotNull(zip.GetEntry("ppt/presentation.xml"));
+        Assert.NotNull(zip.GetEntry("ppt/slideMasters/slideMaster1.xml"));
+        Assert.NotNull(zip.GetEntry("ppt/theme/theme1.xml"));
+        using var slide = new StreamReader(zip.GetEntry("ppt/slides/slide1.xml")!.Open());
+        var xml = slide.ReadToEnd();
+        Assert.Contains("Diapositiva de prueba &amp; datos", xml);
+        Assert.Contains("<p:sp>", xml);
+    }
+
     private static string ExtractText(string path)
 
         => string.Join("\n", PdfExtendedOperations.ExtractPageTexts(path));

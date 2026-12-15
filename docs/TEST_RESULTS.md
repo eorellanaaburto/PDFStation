@@ -6,7 +6,7 @@ Fecha: 2026-12-15. Entorno: Windows 11 Pro 10.0.26300, .NET SDK 10.0.x.
 
 Comando: `dotnet test tests\PDFStation.Tests\PDFStation.Tests.csproj`
 
-Resultado: **72 de 72 superadas**.
+Resultado: **82 de 82 superadas**.
 
 | Clase | Casos | Qué comprueba |
 |---|---|---|

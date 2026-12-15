@@ -28,7 +28,7 @@ public partial class App : Application
         };
 
         base.OnStartup(e);
-        Log.Information("PDFStation {Version} iniciado", "0.2.0");
+        Log.Information("PDFStation {Version} iniciado", "0.3.0");
 
         var settings = AppSettings.Load();
         var vm = new MainViewModel(new ThemeService(), settings);

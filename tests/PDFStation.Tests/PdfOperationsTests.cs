@@ -174,7 +174,7 @@ public class PdfOperationsTests : IDisposable
         var req = new PDFStation.Core.Pdf.ToolRequest(new[] { input }, Path.Combine(_dir, "o.pdf"));
         // 04 (PDF a Word) fue retirada de la versión: ya no existe en el registro y no se puede ejecutar.
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            ToolRunner.RunAsync("04", req, null, CancellationToken.None));
+            ToolRunner.RunAsync("09", req, null, CancellationToken.None));
     }
 
     [Fact]

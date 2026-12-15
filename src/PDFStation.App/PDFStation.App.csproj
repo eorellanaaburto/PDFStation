@@ -11,7 +11,7 @@
     <RootNamespace>PDFStation</RootNamespace>
     <AssemblyName>PDFStation</AssemblyName>
     <ApplicationIcon>Assets\pdfstation.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Company>PDFStation</Company>
     <Product>PDFStation</Product>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>

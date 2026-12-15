@@ -42,7 +42,7 @@ public partial class MainViewModel : ObservableObject
             new(FavoritesTitle, "\uE734", null, true, "Herramientas marcadas con ★"),
             new("Crear PDF", "\uE710", ToolCategory.Crear, true, "Crear PDF desde imágenes"),
             new("Organizar PDF", "\uE71D", ToolCategory.Organizar, true, "Unir, dividir, rotar y páginas"),
-            new("Editor PDF", "\uE8D3", ToolCategory.Editar, true, "Edición de contenido"),
+            new("Sellos y ajustes", "\uE8D3", ToolCategory.Editar, true, "Marcas, encabezados, fondos, enlaces y QR sobre las páginas"),
             new("Convertir desde PDF", "\uE8E5", ToolCategory.Convertir, true, "Exportar desde PDF"),
             new("Compresión", "\uE886", ToolCategory.Optimizar, true, "Optimización de archivos"),
             new("Seguridad", "\uE83D", ToolCategory.Seguridad, true, "Protección y censura")
