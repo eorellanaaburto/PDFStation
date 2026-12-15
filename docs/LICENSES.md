@@ -1,0 +1,20 @@
+# Licencias
+
+## Licencia del proyecto
+
+Pendiente de decisión por el propietario del proyecto. Hasta entonces el código no tiene licencia de redistribución concedida.
+
+## Obligaciones de terceros
+
+| Componente | Licencia | Obligación |
+|---|---|---|
+| PDFsharp 1.50.5147 | MIT | Conservar el aviso de copyright y la licencia en la distribución. |
+| Serilog | Apache-2.0 | Incluir el archivo NOTICE/licencia en la distribución. |
+| CommunityToolkit.Mvvm | MIT | Conservar el aviso. |
+| System.Drawing.Common | MIT | Conservar el aviso. |
+
+Antes de la distribución debe generarse un archivo `THIRD-PARTY-NOTICES` con el texto completo de cada licencia tomado de los paquetes NuGet.
+
+## Descartado
+
+- PDFsharp 6.x: AGPL-3.0 con control de licencia comercial (ver DEPENDENCIES.md).

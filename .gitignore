@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+.nuget/
+
+# Salidas de publicación e instalador (se adjuntan a la versión en GitHub, no al repositorio)
+publish/
+installer/output/
+*.exe
+

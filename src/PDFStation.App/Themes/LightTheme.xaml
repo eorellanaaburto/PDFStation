@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Tema blanco (especificación PDFStation §7.1) -->
+    <SolidColorBrush x:Key="WindowBgBrush" Color="#F0F3F8"/>
+    <SolidColorBrush x:Key="TopBarBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#E6EBF2"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ViewerBrush" Color="#DFE5EC"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#162033"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#D2DAE7"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#DBEAFE"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#E9EEF6"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0879E8"/>
+    <SolidColorBrush x:Key="BrandBrush" Color="#DC3545"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#22A95C"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#B45309"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#DC3545"/>
+    <SolidColorBrush x:Key="DisabledTextBrush" Color="#A0AEC0"/>
+</ResourceDictionary>

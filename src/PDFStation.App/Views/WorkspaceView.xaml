@@ -1,0 +1,181 @@
+﻿<UserControl x:Class="PDFStation.Views.WorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel>
+            <Button DockPanel.Dock="Left" Content="&#x2190; Centro de herramientas" Click="Back_Click" Margin="0,0,14,0"
+                    ToolTip="Volver al Centro de herramientas (Esc)"/>
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding IconGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold"/></StackPanel>
+                <TextBlock Text="{Binding Description}" Style="{StaticResource SecondaryText}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="340"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Entradas y registro -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="170"/>
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource CardBorder}" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding InputsHeader}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding InputsHint}" Style="{StaticResource SecondaryText}" FontSize="11"/>
+                        </StackPanel>
+                        <ListBox x:Name="InputsList" Grid.Row="1" Margin="0,8" ItemsSource="{Binding Inputs}"
+                                 SelectionMode="Extended" AllowDrop="True" BorderThickness="0"
+                                 Drop="InputsList_Drop" DragOver="InputsList_DragOver"
+                                 ToolTip="Arrastre archivos aquí o use Agregar archivos">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" Padding="2,2"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <WrapPanel Grid.Row="2">
+                            <Button Content="Agregar archivos…" Click="AddFiles_Click" Margin="0,0,6,6"/>
+                            <Button Content="Quitar" Click="Remove_Click" Margin="0,0,6,6"/>
+                            <Button Content="Subir" Click="Up_Click" Margin="0,0,6,6"/>
+                            <Button Content="Bajar" Click="Down_Click" Margin="0,0,6,6"/>
+                            <Button Content="Limpiar lista" Click="Clear_Click" Margin="0,0,6,6"/>
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Registro" FontWeight="SemiBold"/>
+                        <ListBox Grid.Row="1" Margin="0,6,0,0" ItemsSource="{Binding LogEntries}" BorderThickness="0"
+                                 FontFamily="Consolas" FontSize="12"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Parámetros -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="Parámetros" FontWeight="SemiBold" FontSize="14"/>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowRanges, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Páginas" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding Ranges, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,2"/>
+                        <TextBlock Text="{Binding RangesHint}" Style="{StaticResource SecondaryText}" FontSize="11" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowRotation, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Rotación" FontWeight="SemiBold"/>
+                        <ComboBox Margin="0,4,0,0" ItemsSource="{Binding RotationOptions}" SelectedValue="{Binding Rotation}"
+                                  SelectedValuePath="Value" DisplayMemberPath="Label"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowRender, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Resolución" FontWeight="SemiBold"/>
+                        <ComboBox Margin="0,4,0,0" ItemsSource="{Binding DpiOptions}" SelectedValue="{Binding Dpi}"
+                                  SelectedValuePath="Value" DisplayMemberPath="Label"/>
+                        <TextBlock Text="Formato" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        <ComboBox Margin="0,4,0,0" ItemsSource="{Binding ImageFormatOptions}" SelectedValue="{Binding ImageFormat}"
+                                  SelectedValuePath="Value" DisplayMemberPath="Label"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowImageOptions, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Tamaño de página" FontWeight="SemiBold"/>
+                        <ComboBox Margin="0,4,0,0" ItemsSource="{Binding ImageModeOptions}" SelectedValue="{Binding ImageMode}"
+                                  SelectedValuePath="Value" DisplayMemberPath="Label"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowText, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Texto de la marca de agua" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding WatermarkText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
+                        <TextBlock Text="O imagen de marca (opcional)" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding WatermarkImagePath, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ruta de una imagen PNG o JPG"/>
+                            <Button Grid.Column="1" Content="…" Width="34" Margin="6,0,0,0" Click="WatermarkImage_Click" ToolTip="Elegir imagen"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowMetadata, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Título" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding MetaTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Autor" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding MetaAuthor, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Asunto" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding MetaSubject, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Palabras clave" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding MetaKeywords, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowPageSize, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Tamaño de página" FontWeight="SemiBold"/>
+                        <ComboBox Margin="0,4,0,0" ItemsSource="{Binding PageSizeOptions}" SelectedValue="{Binding PageSizeName}"
+                                  SelectedValuePath="Value" DisplayMemberPath="Label"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowNumberFormat, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Formato de numeración" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding NumberFormat, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,2"/>
+                        <TextBlock Text="{}{n} = número de página; {total} = total de páginas" Style="{StaticResource SecondaryText}" FontSize="11"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowCropMargin, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Margen a quitar" FontWeight="SemiBold"/>
+                        <ComboBox Margin="0,4,0,0" ItemsSource="{Binding CropMarginOptions}" SelectedValue="{Binding CropMarginMm}"
+                                  SelectedValuePath="Value" DisplayMemberPath="Label"/>
+                    </StackPanel>
+                    <TextBlock Text="Salida" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Output, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ruta de salida"/>
+                        <Button Grid.Column="1" Content="…" Width="34" Margin="6,0,0,0" Click="Browse_Click" ToolTip="Elegir ubicación"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource SecondaryText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Nunca se sobrescriben archivos existentes ni los originales; se añade un sufijo numérico si el nombre ya existe."/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Content="Ejecutar" Style="{StaticResource PrimaryButton}" Command="{Binding RunCommand}" MinWidth="120"/>
+                        <Button Content="Cancelar" Command="{Binding CancelCommand}" Margin="8,0,0,0" MinWidth="90"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+
+                    <ProgressBar Margin="0,12,0,0" IsIndeterminate="{Binding IsRunning}"
+                                 Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"/>
+
+                    <TextBlock Text="{Binding ResultMessage}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
+
+
+
+
+
