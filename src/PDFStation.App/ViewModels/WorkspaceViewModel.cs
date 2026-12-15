@@ -1,5 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PDFStation.Core.Catalog;
@@ -13,10 +15,20 @@ public partial class WorkspaceViewModel : ObservableObject
 {
     private CancellationTokenSource? _cts;
 
-    public WorkspaceViewModel(ToolDefinition tool)
+    public WorkspaceViewModel(ToolDefinition tool, string outputFolder)
     {
         Tool = tool;
-        _output = DefaultOutput(tool);
+        _output = DefaultOutput(tool, outputFolder);
+        _extraText = tool.Id switch
+        {
+            "45" => "Página {n} de {total}",
+            "46" => "Recibido {fecha}",
+            "47" => "PDFS-{n}",
+            "48" => "https://",
+            "51" => "https://",
+            "52" => "#F5F5F0",
+            _ => ""
+        };
     }
 
     public ToolDefinition Tool { get; }
@@ -44,6 +56,35 @@ public partial class WorkspaceViewModel : ObservableObject
     public bool ShowImageOptions => Tool.NeedsImageOptions;
 
     public bool ShowText => Tool.NeedsText;
+
+    public bool ShowWatermarkImage => Tool.Id == "14";
+
+    /// <summary>Etiqueta del campo de texto según la herramienta.</summary>
+    public string TextLabel => Tool.Id switch
+    {
+        "14" => "Texto de la marca de agua",
+        "18" => "Contraseña para abrir el PDF (obligatoria)",
+        "45" => "Texto del pie (use {n} = página, {total} = total, {fecha})",
+        "46" => "Texto del timbre (use {fecha}, {n})",
+        "47" => "Formato Bates (use {n} = número de página)",
+        "48" => "Dirección del enlace (http:// o https://)",
+        "51" => "Contenido del código QR (texto o enlace)",
+        "52" => "Color de fondo (#RRGGBB)",
+        _ => "Texto"
+    };
+
+    [ObservableProperty] private string _extraText = "";
+
+    /// <summary>Texto de la herramienta actual: para la marca de agua es el mismo campo que WatermarkText.</summary>
+    public string ToolText
+    {
+        get => Tool.Id == "14" ? WatermarkText : ExtraText;
+        set
+        {
+            if (Tool.Id == "14") WatermarkText = value;
+            else ExtraText = value;
+        }
+    }
 
     public bool ShowMetadata => Tool.NeedsMetadata;
 
@@ -205,7 +246,7 @@ public partial class WorkspaceViewModel : ObservableObject
         var metadata = Tool.NeedsMetadata
             ? new DocumentMetadata(MetaTitle.Trim(), MetaAuthor.Trim(), MetaSubject.Trim(), MetaKeywords.Trim())
             : null;
-        var request = new ToolRequest(Inputs.ToList(), Output, Ranges, Rotation, Dpi, ImageFormat, ImageMode, WatermarkText.Trim(), metadata, WatermarkImagePath.Trim(), PageSizeName, NumberFormat.Trim(), CropMarginMm);
+        var request = new ToolRequest(Inputs.ToList(), Output, Ranges, Rotation, Dpi, ImageFormat, ImageMode, ToolText.Trim(), metadata, WatermarkImagePath.Trim(), PageSizeName, NumberFormat.Trim(), CropMarginMm);
         var progress = new Progress<int>(n => ResultMessage = $"Procesando… {n} página(s) completada(s)");
         WriteLog($"Inicio: {Tool.Name}");
         try
@@ -239,6 +280,96 @@ public partial class WorkspaceViewModel : ObservableObject
 
     private bool CanRun() => !IsRunning && Inputs.Count > 0;
 
+    // ----- Vista previa del archivo seleccionado -----
+
+    [ObservableProperty] private string? _selectedInput;
+    [ObservableProperty] private ImageSource? _previewImage;
+    [ObservableProperty] private string _previewText = "Seleccione un archivo para ver su vista previa.";
+    [ObservableProperty] private int _previewPage;
+    [ObservableProperty] private int _previewPageCount;
+
+    private CancellationTokenSource? _previewCts;
+
+    partial void OnSelectedInputChanged(string? value) => _ = LoadPreviewAsync(value, 0);
+
+    [RelayCommand(CanExecute = nameof(CanPrevPage))]
+    private Task PrevPage() => LoadPreviewAsync(SelectedInput, PreviewPage - 1);
+
+    [RelayCommand(CanExecute = nameof(CanNextPage))]
+    private Task NextPage() => LoadPreviewAsync(SelectedInput, PreviewPage + 1);
+
+    private bool CanPrevPage() => PreviewPage > 0;
+    private bool CanNextPage() => PreviewPage < PreviewPageCount - 1;
+
+    private async Task LoadPreviewAsync(string? path, int page)
+    {
+        _previewCts?.Cancel();
+        _previewCts?.Dispose();
+        _previewCts = new CancellationTokenSource();
+        var ct = _previewCts.Token;
+
+        PreviewPage = 0;
+        PreviewPageCount = 0;
+        PrevPageCommand.NotifyCanExecuteChanged();
+        NextPageCommand.NotifyCanExecuteChanged();
+
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+        {
+            PreviewImage = null;
+            PreviewText = "Seleccione un archivo para ver su vista previa.";
+            return;
+        }
+
+        try
+        {
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            if (ext is ".jpg" or ".jpeg" or ".png")
+            {
+                PreviewImage = LoadBitmap(await File.ReadAllBytesAsync(path, ct));
+                PreviewPageCount = 1;
+                PreviewText = Path.GetFileName(path);
+            }
+            else
+            {
+                var count = PdfOperations.GetPageCount(path);
+                page = Math.Clamp(page, 0, Math.Max(0, count - 1));
+                var bytes = await PdfRenderer.RenderPagePngAsync(path, page, 420, ct);
+                if (ct.IsCancellationRequested) return;
+                PreviewImage = LoadBitmap(bytes);
+                PreviewPage = page;
+                PreviewPageCount = count;
+                PreviewText = $"{Path.GetFileName(path)}\nPágina {page + 1} de {count}";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "No se pudo generar la vista previa de {Path}", path);
+            PreviewImage = null;
+            PreviewText = $"No se pudo mostrar la vista previa: {ex.Message}";
+        }
+        finally
+        {
+            PrevPageCommand.NotifyCanExecuteChanged();
+            NextPageCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private static BitmapImage LoadBitmap(byte[] bytes)
+    {
+        using var ms = new MemoryStream(bytes);
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.StreamSource = ms;
+        bmp.EndInit();
+        bmp.Freeze();
+        return bmp;
+    }
+
     [RelayCommand]
     private void Cancel() => _cts?.Cancel();
 
@@ -249,9 +380,8 @@ public partial class WorkspaceViewModel : ObservableObject
         LogEntries.Add($"{DateTime.Now:HH:mm:ss}  {message}");
     }
 
-    private static string DefaultOutput(ToolDefinition tool)
+    private static string DefaultOutput(ToolDefinition tool, string root)
     {
-        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PDFStation");
         var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
         return tool.OutputIsFolder
             ? Path.Combine(root, $"{tool.Id}_{stamp}")

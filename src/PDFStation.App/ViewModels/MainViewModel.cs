@@ -28,6 +28,9 @@ public partial class MainViewModel : ObservableObject
         _theme = theme;
         _settings = settings;
         _isSidebarExpanded = settings.SidebarExpanded;
+        _outputFolder = string.IsNullOrWhiteSpace(settings.OutputFolder)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PDFStation")
+            : settings.OutputFolder;
         _allCards = ToolRegistry.Tools.Select(t => new ToolCardViewModel(t)).ToList();
 
         var favoriteIds = new HashSet<string>(settings.Favorites, StringComparer.OrdinalIgnoreCase);
@@ -37,24 +40,12 @@ public partial class MainViewModel : ObservableObject
         {
             new("Inicio", "\uE80F", null, true, "Todas las herramientas"),
             new(FavoritesTitle, "\uE734", null, true, "Herramientas marcadas con ★"),
-            new("Recientes", "\uE8B7", null, false, "Use el panel derecho para ver los archivos recientes"),
-            new("Crear PDF", "\uE710", ToolCategory.Crear, true, "Herramientas para crear PDF"),
+            new("Crear PDF", "\uE710", ToolCategory.Crear, true, "Crear PDF desde imágenes"),
             new("Organizar PDF", "\uE71D", ToolCategory.Organizar, true, "Unir, dividir, rotar y páginas"),
             new("Editor PDF", "\uE8D3", ToolCategory.Editar, true, "Edición de contenido"),
             new("Convertir desde PDF", "\uE8E5", ToolCategory.Convertir, true, "Exportar desde PDF"),
-            new("Convertir a PDF", "\uE72A", ToolCategory.Crear, true, "Crear PDF desde otros formatos"),
             new("Compresión", "\uE886", ToolCategory.Optimizar, true, "Optimización de archivos"),
-            new("Digitalización", "\uE8F9", null, false, "Requiere escáner (pendiente)"),
-            new("OCR", "\uE8E8", ToolCategory.Ocr, true, "Reconocimiento de texto"),
-            new("Seguridad", "\uE83D", ToolCategory.Seguridad, true, "Protección y censura"),
-            new("Firmas", "\uE70F", ToolCategory.Firmas, true, "Firmas y validación"),
-            new("Formularios", "\uE8F3", null, false, "Pendiente de implementación"),
-            new("Procesamiento masivo", "\uE8CB", null, false, "Pendiente de implementación"),
-            new("Flujos de trabajo", "\uE8EB", ToolCategory.Automatizacion, true, "Automatización"),
-            new("Expedientes digitales", "\uE8F1", null, false, "Pendiente de implementación"),
-            new("Asistente IA", "\uE735", ToolCategory.InteligenciaArtificial, true, "Herramientas de IA"),
-            new("Historial", "\uE81C", null, false, "Pendiente de implementación"),
-            new("Configuración", "\uE713", null, false, "Pendiente de implementación")
+            new("Seguridad", "\uE83D", ToolCategory.Seguridad, true, "Protección y censura")
         };
         _selectedNav = NavItems[0];
 
@@ -92,6 +83,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _statusMessage = "Listo.";
 
     [ObservableProperty] private ThemeMode _themeMode;
+
+    [ObservableProperty] private string _outputFolder = "";
 
     public bool IsLightTheme
     {
@@ -234,6 +227,17 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ChooseOutputFolder()
+    {
+        var dialog = new OpenFolderDialog { Title = "Carpeta donde se guardarán los resultados", InitialDirectory = OutputFolder };
+        if (dialog.ShowDialog() != true) return;
+        OutputFolder = dialog.FolderName;
+        _settings.OutputFolder = OutputFolder;
+        _settings.Save();
+        StatusMessage = $"Los resultados se guardarán en: {OutputFolder}";
+    }
+
+    [RelayCommand]
     private void ClearPending()
     {
         _pendingFiles.Clear();
@@ -295,7 +299,7 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        var ws = new WorkspaceViewModel(card.Tool);
+        var ws = new WorkspaceViewModel(card.Tool, OutputFolder);
         ws.CloseRequested = () => Workspace = null;
         ws.JobFinished = OnJobFinished;
         if (_pendingFiles.Count > 0)

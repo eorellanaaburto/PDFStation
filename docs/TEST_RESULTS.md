@@ -6,7 +6,7 @@ Fecha: 2026-12-15. Entorno: Windows 11 Pro 10.0.26300, .NET SDK 10.0.x.
 
 Comando: `dotnet test tests\PDFStation.Tests\PDFStation.Tests.csproj`
 
-Resultado: **54 de 54 superadas**.
+Resultado: **72 de 72 superadas**.
 
 | Clase | Casos | Qué comprueba |
 |---|---|---|
@@ -29,6 +29,7 @@ Hallazgo durante las pruebas: `PdfPage.Size` de Windows.Data.Pdf se expresa en D
 - Pruebas de resolución (1366×768, Full HD, 2K, 4K) y escalado (125/150/200 %).
 - Pruebas con PDF dañados, cifrados, firmados, con formularios o de 500 páginas (no incluidos en el conjunto actual).
 - Pruebas de imprimir, escáner, Office, OCR, IA e integración con PrintStation (dependen de componentes no instalados o no implementados).
+
 
 
 

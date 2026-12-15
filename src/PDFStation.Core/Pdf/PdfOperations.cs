@@ -416,7 +416,7 @@ public static class PdfOperations
         }
         return SaveNew(doc, output);
     }
-    private static PdfDocument OpenImport(string path)
+    internal static PdfDocument OpenImport(string path)
     {
         try
         {
@@ -429,7 +429,7 @@ public static class PdfOperations
         }
     }
 
-    private static PdfDocument OpenModify(string path)
+    internal static PdfDocument OpenModify(string path)
     {
         try
         {

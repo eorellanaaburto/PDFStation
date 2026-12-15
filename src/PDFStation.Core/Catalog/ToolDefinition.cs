@@ -40,7 +40,7 @@ public sealed record ToolDefinition(
 
     public bool NeedsRanges => Id is "02" or "19" or "33" or "34" or "35" or "36" or "37";
 
-    public bool NeedsText => Id == "14";
+    public bool NeedsText => Id is "14" or "18" or "45" or "46" or "47" or "48" or "51" or "52";
 
     public bool NeedsMetadata => Id == "50";
 
@@ -57,16 +57,23 @@ public sealed record ToolDefinition(
     public bool NeedsImageOptions => Id == "12";
 
     /// <summary>Indica si la salida es una carpeta (varios archivos) en lugar de un único archivo.</summary>
-    public bool OutputIsFolder => Id is "02" or "11" or "54";
+    public bool OutputIsFolder => Id is "02" or "11" or "54" or "58";
 
     /// <summary>Extensión del archivo de salida (sin punto).</summary>
-    public string OutputExtension => Id == "41" ? "txt" : "pdf";
+    public string OutputExtension => Id switch
+    {
+        "41" or "25" or "55" or "68" or "71" => "txt",
+        "31" => "md",
+        "56" => "html",
+        _ => "pdf"
+    };
 
     /// <summary>Extensiones aceptadas como entrada (en minúsculas, sin punto).</summary>
     public IReadOnlyList<string> AcceptedExtensions => Id == "12"
         ? new[] { "jpg", "jpeg", "jfif", "png", "bmp", "gif", "tif", "tiff" }
         : new[] { "pdf" };
 }
+
 
 
 

@@ -1,6 +1,6 @@
 ﻿# Estado de desarrollo — PDFStation
 
-Última actualización: 2026-12-15. Versión: 0.1.0 (primera entrega funcional, Fase 1 y primera parte de Fase 2).
+Última actualización: 2026-12-15. Versión: 0.2.0 (41 herramientas funcionales, vista previa, carpeta de salida e hipervínculos).
 
 Este documento es el punto de partida para continuar el trabajo en sesiones futuras.
 
@@ -9,8 +9,8 @@ Este documento es el punto de partida para continuar el trabajo en sesiones futu
 PDFStation **no está terminado**. La especificación pide 72 herramientas, un editor completo, OCR, firmas, PDF/A y más. En esta entrega:
 
 - Existe una solución compilable (.NET 10, WPF) con arquitectura en capas.
-- Hay **22 herramientas con operaciones reales** (ver abajo). El resto aparece en el catálogo como pendiente o bloqueada, nunca como funcional.
-- Hay **54 pruebas automatizadas que pasan**, con PDF e imágenes generados en tiempo de prueba.
+- Hay **41 herramientas con operaciones reales** (ver abajo). Las 31 herramientas de la especificación que no se pueden ejecutar aún fueron retiradas de la aplicación; su estado y motivo están en [TOOL_CATALOG.md](TOOL_CATALOG.md).
+- Hay **72 pruebas automatizadas que pasan**, con PDF e imágenes generados en tiempo de prueba.
 - La aplicación **arranca y permanece en ejecución** (prueba de humo de 10 s). La ventana principal se rediseñó según la imagen de referencia (ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#diseño-de-la-ventana-principal)). **No se ha verificado visualmente** con capturas, ni los errores de enlace de datos de la interfaz, que solo aparecen en la salida de depuración: esa verificación queda pendiente.
 - Pie de ventana: "Motor: PDFsharp 1.50 · Windows.Data.Pdf · Dev. Meinmundy".
 
@@ -24,11 +24,10 @@ PDFStation **no está terminado**. La especificación pide 72 herramientas, un e
 
 | Estado | Herramientas |
 |---|---|
-| Implementadas (22) | 01 Unir PDF, 02 Dividir PDF, 03 Comprimir PDF (sin pérdida), 11 PDF a JPG, 12 JPG a PDF, 14 Marca de agua (texto o imagen), 15 Rotar PDF, 33 Extraer páginas, 34 Eliminar páginas, 35 Duplicar páginas, 36 Insertar páginas, 37 Páginas en blanco, 38 Invertir orden, 19 Ordenar PDF, 27 Recortar PDF, 22 Números de página, 42 Cambiar tamaño de páginas, 39 Eliminar páginas vacías, 41 Informe de páginas duplicadas (TXT), 50 Metadatos, 54 PDF a imágenes, 64 Limpiar metadatos |
+| Implementadas (41) | 01 Unir PDF, 02 Dividir PDF, 03 Comprimir PDF (sin pérdida), 11 PDF a JPG, 12 JPG a PDF, 14 Marca de agua (texto o imagen), 15 Rotar PDF, 33 Extraer páginas, 34 Eliminar páginas, 35 Duplicar páginas, 36 Insertar páginas, 37 Páginas en blanco, 38 Invertir orden, 19 Ordenar PDF, 27 Recortar PDF, 22 Números de página, 42 Cambiar tamaño de páginas, 39 Eliminar páginas vacías, 41 Informe de páginas duplicadas (TXT), 50 Metadatos, 54 PDF a imágenes, 64 Limpiar metadatos, 48 Hipervínculo web, 18 Proteger PDF (contraseña), 25 Comparar PDF (texto), 31 PDF a Markdown, 40 Intercalar, 45 Pie de página, 46 Timbre, 47 Numeración Bates, 49 Marcadores, 51 Código QR, 52 Cambiar fondo, 55 PDF a TXT, 56 PDF a HTML, 58 Extraer imágenes, 61 Escala de grises, 62 Blanco y negro, 67 Sanitizar, 68 Analizar estructura, 71 Detectar información sensible |
 | Bloqueadas por dependencia (9) | 04–09 Office (requiere Office o LibreOffice), 24 y 70 OCR (requiere Tesseract), 66 Validar PDF/A (requiere veraPDF) |
 | Bloqueada por hardware (1) | 23 Escanear a PDF |
-| Requieren licencia o autorización (5) | 13 Firmar, 17 Desbloquear, 29 Resumir con IA, 30 Traducir, 63 Validar firmas |
-| Pendientes (35) | Resto del catálogo |
+| Retiradas de la aplicación (31) | Pendientes, bloqueadas por dependencia o hardware, y las que requieren autorización. Motivo y dependencia en [TOOL_CATALOG.md](TOOL_CATALOG.md) y [DEPENDENCIES.md](DEPENDENCIES.md). |
 
 Detalle completo: [TOOL_CATALOG.md](TOOL_CATALOG.md).
 
@@ -38,7 +37,7 @@ Nota: "Implementada" significa que la **lógica del motor** tiene pruebas. Para 
 
 | Fase | Estado |
 |---|---|
-| 0 — Investigación técnica | Parcial: PDFsharp (licencia AGPL detectada), Windows.Data.Pdf probado. Pendientes: PDFium, QPDF, PdfPig, veraPDF, Tesseract. |
+| 0 — Investigación técnica | Parcial: PDFsharp (licencia AGPL detectada), Windows.Data.Pdf probado. PdfPig y QRCoder incorporados. Pendientes de evaluar: Tesseract, WebView2, veraPDF. |
 | 1 — Aplicación base | Parcial: solución, temas blanco/negro/automático con cambio inmediato, navegación, catálogo de 72 herramientas, configuración local (tema, sidebar). Pendientes: ventana de configuración completa, barra de título personalizada, notificaciones. |
 | 2 — Motor PDF | Parcial: unir, dividir, rotar, extraer, eliminar, invertir, renderizar. Pendiente: visor multipestaña, miniaturas, organizador visual, guardado de recuperación. |
 | 3 — Conversión universal | Parcial: imágenes a PDF y PDF a imágenes. Pendiente: Office, HTML, compresión, procesamiento masivo. |
@@ -84,6 +83,7 @@ cd C:\PDFStation
 ```
 
 Registros de la aplicación: `%LOCALAPPDATA%\PDFStation\logs\`. Configuración: `%LOCALAPPDATA%\PDFStation\settings.json`.
+
 
 
 

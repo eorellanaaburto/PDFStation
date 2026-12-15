@@ -1,11 +1,11 @@
-; Instalador de PDFStation (Inno Setup 6).
+﻿; Instalador de PDFStation (Inno Setup 6).
 ; Compilar desde la raíz del proyecto:
 ;   "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\PDFStation.iss
 ; Requisito previo: publicar antes la versión instalada:
 ;   dotnet publish src\PDFStation.App\PDFStation.App.csproj -c Release -r win-x64 --self-contained false -o publish\instalado
 
 #define MyAppName "PDFStation"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppExe "PDFStation.exe"
 
 [Setup]

@@ -230,6 +230,15 @@
                             <Button Content="Seleccionar archivos" Command="{Binding BrowseFilesCommand}" Padding="12,6"/>
                             <Button Content="Quitar selección" Command="{Binding ClearPendingCommand}" Padding="12,4" Margin="0,6,0,0"
                                     Visibility="{Binding HasPending, Converter={StaticResource BoolToVis}}"/>
+                            <Border Margin="0,14,0,0" Padding="10" CornerRadius="8" Background="{DynamicResource CardBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="Carpeta de salida" FontWeight="SemiBold" FontSize="12"/>
+                                    <TextBlock Text="{Binding OutputFolder}" Style="{StaticResource SecondaryText}" FontSize="11"
+                                               TextWrapping="Wrap" Margin="0,2,0,6"/>
+                                    <Button Content="Cambiar carpeta" Command="{Binding ChooseOutputFolderCommand}" Padding="10,3"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
 

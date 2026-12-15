@@ -1,4 +1,4 @@
-<UserControl x:Class="PDFStation.Views.ToolCenterView"
+﻿<UserControl x:Class="PDFStation.Views.ToolCenterView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
@@ -80,7 +80,7 @@
 
         <StackPanel>
             <TextBlock Text="Centro de herramientas" FontSize="22" FontWeight="SemiBold"/>
-            <TextBlock Text="Herramientas disponibles y pendientes para trabajar con tus archivos PDF."
+            <TextBlock Text="Herramientas disponibles para trabajar con tus archivos PDF."
                        Style="{StaticResource SecondaryText}" Margin="0,2,0,0"/>
         </StackPanel>
 

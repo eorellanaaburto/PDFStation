@@ -42,16 +42,41 @@
                             <TextBlock Text="{Binding InputsHeader}" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding InputsHint}" Style="{StaticResource SecondaryText}" FontSize="11"/>
                         </StackPanel>
-                        <ListBox x:Name="InputsList" Grid.Row="1" Margin="0,8" ItemsSource="{Binding Inputs}"
-                                 SelectionMode="Extended" AllowDrop="True" BorderThickness="0"
-                                 Drop="InputsList_Drop" DragOver="InputsList_DragOver"
-                                 ToolTip="Arrastre archivos aquí o use Agregar archivos">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" Padding="2,2"/>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <Grid Grid.Row="1" Margin="0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="240"/>
+                            </Grid.ColumnDefinitions>
+                            <ListBox x:Name="InputsList" ItemsSource="{Binding Inputs}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     SelectedItem="{Binding SelectedInput, Mode=TwoWay}"
+                                     SelectionMode="Extended" AllowDrop="True" BorderThickness="0"
+                                     Drop="InputsList_Drop" DragOver="InputsList_DragOver"
+                                     ToolTip="Arrastre archivos aquí o use Agregar archivos">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" Padding="2,2"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Border Grid.Column="1" Margin="8,0,0,0" Padding="8" CornerRadius="8" Background="{DynamicResource CardBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"/>
+                                    <TextBlock Grid.Row="1" Text="{Binding PreviewText}" Style="{StaticResource SecondaryText}"
+                                               FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,4"/>
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Content="‹ Anterior" Command="{Binding PrevPageCommand}" Padding="8,2" Margin="0,0,6,0"/>
+                                        <Button Content="Siguiente ›" Command="{Binding NextPageCommand}" Padding="8,2"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
                         <WrapPanel Grid.Row="2">
                             <Button Content="Agregar archivos…" Click="AddFiles_Click" Margin="0,0,6,6"/>
                             <Button Content="Quitar" Click="Remove_Click" Margin="0,0,6,6"/>
@@ -108,8 +133,9 @@
                     </StackPanel>
 
                     <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowText, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="Texto de la marca de agua" FontWeight="SemiBold"/>
-                        <TextBox Text="{Binding WatermarkText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding TextLabel}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBox Text="{Binding ToolText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/>
+                        <StackPanel Visibility="{Binding ShowWatermarkImage, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="O imagen de marca (opcional)" FontWeight="SemiBold" Margin="0,8,0,0"/>
                         <Grid Margin="0,4,0,0">
                             <Grid.ColumnDefinitions>
@@ -119,6 +145,7 @@
                             <TextBox Text="{Binding WatermarkImagePath, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ruta de una imagen PNG o JPG"/>
                             <Button Grid.Column="1" Content="…" Width="34" Margin="6,0,0,0" Click="WatermarkImage_Click" ToolTip="Elegir imagen"/>
                         </Grid>
+                        </StackPanel>
                     </StackPanel>
 
                     <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowMetadata, Converter={StaticResource BoolToVis}}">

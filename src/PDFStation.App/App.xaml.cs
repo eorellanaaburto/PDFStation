@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using PDFStation.Services;
 using PDFStation.ViewModels;
@@ -28,7 +28,7 @@ public partial class App : Application
         };
 
         base.OnStartup(e);
-        Log.Information("PDFStation {Version} iniciado", "0.1.0");
+        Log.Information("PDFStation {Version} iniciado", "0.2.0");
 
         var settings = AppSettings.Load();
         var vm = new MainViewModel(new ThemeService(), settings);

@@ -12,6 +12,9 @@ public sealed class AppSettings
 
     public bool SidebarExpanded { get; set; } = true;
 
+    /// <summary>Carpeta donde se guardan los resultados. Vacía = Documentos\PDFStation.</summary>
+    public string OutputFolder { get; set; } = "";
+
     /// <summary>Identificadores de herramientas marcadas como favoritas.</summary>
     public List<string> Favorites { get; set; } = new();
 

@@ -54,6 +54,8 @@ public static class ToolRunner
             throw new InvalidOperationException("Insertar páginas requiere dos archivos: el documento base y el documento a insertar.");
         if (tool.Id == "01" && req.Inputs.Count < 2)
             throw new InvalidOperationException("Unir requiere al menos dos archivos PDF.");
+        if (tool.Id is "40" or "25" && req.Inputs.Count != 2)
+            throw new InvalidOperationException($"'{tool.Name}' requiere exactamente dos archivos PDF.");
     }
 
     private static async Task<OperationResult> Execute(ToolDefinition tool, ToolRequest req, IProgress<int>? progress, CancellationToken ct)
@@ -220,6 +222,104 @@ public static class ToolRunner
                 if (string.IsNullOrWhiteSpace(req.NumberFormat)) throw new InvalidOperationException("Escriba el formato de numeración (por ejemplo: Página {n} de {total}).");
                 var pages = PdfOperations.AddPageNumbers(req.Inputs[0], req.NumberFormat, req.Output);
                 return Done($"Numeradas {pages} páginas.", req.Output, pages);
+            }
+            case "18":
+            {
+                if (string.IsNullOrEmpty(req.Text)) throw new InvalidOperationException("Escriba la contraseña para abrir el PDF.");
+                var pages = PdfExtendedOperations.Protect(req.Inputs[0], req.Text, req.Output);
+                return Done("PDF cifrado con contraseña de apertura (RC4 de 128 bits). Guarde la contraseña: no se puede recuperar.", req.Output, pages);
+            }
+            case "40":
+            {
+                var pages = PdfExtendedOperations.Interleave(req.Inputs[0], req.Inputs[1], req.Output);
+                return Done($"Intercaladas las páginas de dos documentos: {pages} páginas.", req.Output, pages);
+            }
+            case "49":
+            {
+                var pages = PdfExtendedOperations.AddBookmarks(req.Inputs[0], req.Output);
+                return Done($"Marcadores creados: {pages} (uno por página).", req.Output, pages);
+            }
+            case "67":
+            {
+                var pages = PdfExtendedOperations.Sanitize(req.Inputs[0], req.Output);
+                return Done($"Documento sanitizado ({pages} páginas): sin JavaScript, acciones, anotaciones ni adjuntos.", req.Output, pages);
+            }
+            case "52":
+            {
+                if (string.IsNullOrWhiteSpace(req.Text)) throw new InvalidOperationException("Indique el color de fondo (#RRGGBB).");
+                var pages = PdfExtendedOperations.SetBackground(req.Inputs[0], req.Text, req.Output);
+                return Done($"Fondo {req.Text.Trim()} aplicado a {pages} páginas (visible donde el contenido es transparente).", req.Output, pages);
+            }
+            case "48":
+            {
+                var pages = PdfExtendedOperations.AddWebLinks(req.Inputs[0], req.Text, req.Output);
+                return Done($"Hipervínculo agregado en {pages} páginas.", req.Output, pages);
+            }
+            case "51":
+            {
+                if (string.IsNullOrWhiteSpace(req.Text)) throw new InvalidOperationException("Escriba el contenido del código QR.");
+                var pages = PdfExtendedOperations.InsertQr(req.Inputs[0], req.Text, req.Output);
+                return Done($"Código QR colocado en {pages} páginas (abajo a la izquierda).", req.Output, pages);
+            }
+            case "45":
+            case "46":
+            case "47":
+            {
+                if (string.IsNullOrWhiteSpace(req.Text)) throw new InvalidOperationException("Escriba el texto a colocar.");
+                var position = tool.Id switch { "45" => "footer", "46" => "stamp", _ => "bates" };
+                var pages = PdfExtendedOperations.StampText(req.Inputs[0], req.Text, position, req.Output);
+                return Done($"Texto colocado en {pages} páginas.", req.Output, pages);
+            }
+            case "55":
+            case "31":
+            case "56":
+            {
+                var format = tool.Id switch { "31" => "md", "56" => "html", _ => "txt" };
+                var withText = PdfExtendedOperations.ExportText(req.Inputs[0], format, req.Output);
+                return Done($"Texto exportado: {withText} páginas con texto.", req.Output, withText);
+            }
+            case "58":
+            {
+                var (saved, skipped, files) = PdfExtendedOperations.ExtractImages(req.Inputs[0], req.Output, ct);
+                if (saved == 0)
+                    return new OperationResult(false, $"No se guardó ninguna imagen (imágenes no decodificables: {skipped}).", Array.Empty<string>(), 0);
+                var note = skipped > 0 ? $" Omitidas {skipped} que no se pudieron decodificar." : "";
+                return new OperationResult(true, $"Extraídas {saved} imágenes.{note}", files, saved);
+            }
+            case "61":
+            case "62":
+            {
+                var tmp = Path.Combine(Path.GetTempPath(), "pdfstation-" + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    var files = await PdfRenderer.RenderAsync(req.Inputs[0], null, tmp, 150, PdfRenderer.OutputImageFormat.Png, ct, progress);
+                    PdfExtendedOperations.ConvertRasters(files, blackAndWhite: tool.Id == "62");
+                    var pages = PdfOperations.ImagesToPdf(files, req.Output, PdfOperations.ImagePageMode.OriginalSize, ct);
+                    var kind = tool.Id == "62" ? "blanco y negro (umbral 50 %)" : "escala de grises";
+                    return Done($"Creado PDF en {kind} con {pages} páginas. Es una imagen por página: el texto no se puede seleccionar.", req.Output, pages);
+                }
+                finally
+                {
+                    try { Directory.Delete(tmp, recursive: true); } catch { /* limpieza best-effort */ }
+                }
+            }
+            case "25":
+            {
+                var lines = PdfExtendedOperations.Compare(req.Inputs[0], req.Inputs[1]);
+                OutputGuard.WriteBytesAtomic(System.Text.Encoding.UTF8.GetBytes(string.Join(Environment.NewLine, lines) + Environment.NewLine), req.Output);
+                return Done(lines[3], req.Output, 0);
+            }
+            case "68":
+            {
+                var lines = PdfExtendedOperations.AnalyzeStructure(req.Inputs[0]);
+                OutputGuard.WriteBytesAtomic(System.Text.Encoding.UTF8.GetBytes(string.Join(Environment.NewLine, lines) + Environment.NewLine), req.Output);
+                return Done("Análisis de estructura generado.", req.Output, 0);
+            }
+            case "71":
+            {
+                var lines = PdfExtendedOperations.FindSensitive(req.Inputs[0]);
+                OutputGuard.WriteBytesAtomic(System.Text.Encoding.UTF8.GetBytes(string.Join(Environment.NewLine, lines) + Environment.NewLine), req.Output);
+                return Done(lines[0], req.Output, 0);
             }
             default:
                 throw new InvalidOperationException($"Sin implementación para la herramienta {tool.Id}.");

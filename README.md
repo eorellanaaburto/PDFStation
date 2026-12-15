@@ -4,7 +4,7 @@
 
 PDFStation es una aplicación de escritorio para Windows (WPF, .NET 10) de la familia Station Suite, junto a PrintStation. Funciona de forma local, sin cuentas ni servidores.
 
-> Estado: versión 0.1.0 en desarrollo. Solo 22 de las 72 herramientas están implementadas. Ver [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> Estado: versión 0.2.0 en desarrollo. Esta versión incluye 41 herramientas funcionales. Las herramientas de la especificación que aún no se pueden ejecutar se retiraron de la aplicación; su hoja de ruta está en docs/TOOL_CATALOG.md. Ver [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 
 ## Requisitos
 

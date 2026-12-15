@@ -1,4 +1,4 @@
-# Licencias
+﻿# Licencias
 
 ## Licencia del proyecto
 
@@ -10,6 +10,8 @@ Pendiente de decisión por el propietario del proyecto. Hasta entonces el códig
 |---|---|---|
 | PDFsharp 1.50.5147 | MIT | Conservar el aviso de copyright y la licencia en la distribución. |
 | Serilog | Apache-2.0 | Incluir el archivo NOTICE/licencia en la distribución. |
+| PdfPig 0.1.16 | Apache-2.0 | Incluir el aviso de licencia en la distribución. |
+| QRCoder 1.9.0 | MIT | Conservar el aviso de copyright y la licencia. |
 | CommunityToolkit.Mvvm | MIT | Conservar el aviso. |
 | System.Drawing.Common | MIT | Conservar el aviso. |
 
