@@ -1,6 +1,12 @@
 ﻿# PDFStation
 
+<p align="center">
+  <img src="docs/images/icono-256.png" alt="Icono de PDFStation" width="128">
+</p>
+
 **Crea, edita, convierte y organiza tus documentos.**
+
+![Centro de herramientas de PDFStation](docs/images/captura-inicio.png)
 
 PDFStation es una aplicación de escritorio para Windows (WPF, .NET 10) de la familia Station Suite, junto a PrintStation. Funciona de forma local, sin cuentas ni servidores.
 
